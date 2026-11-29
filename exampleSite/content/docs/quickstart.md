@@ -4,33 +4,57 @@ weight: 2
 description: Start a documentation site inside a tool's repository and see it on localhost in five minutes.
 ---
 
-You need [Go](https://go.dev/dl/) 1.27 or later and Git. Hugo runs through
-`go run`, so there is nothing else to install.
+You need [Go](https://go.dev/dl/) 1.27 or later. Hugo runs through `go run`,
+so there is nothing else to install.
 
 {{% steps %}}
 
-### Copy the starter
+### Create the site
 
-From the root of the tool's repository:
+From the root of the tool's repository, create `docs` and give it a module
+path, the path of the `docs` directory in your repository:
 
 ```bash
-git clone --depth 1 https://github.com/afluem/hugo-template /tmp/hugo-template
-cp -R /tmp/hugo-template/starter docs
-cd docs
+mkdir docs && cd docs
+go run github.com/gohugoio/hugo@v0.170.1 mod init github.com/example/tool/docs
 ```
 
-### Name the site
+### Import the template
 
-Set the module path in `go.mod` to the path of the `docs` directory in your
-repository, then fetch the template:
+Write `hugo.yaml`:
+
+```yaml {filename="hugo.yaml"}
+_merge: deep
+
+baseURL: https://example.github.io/tool/
+title: tool
+locale: en-US
+
+module:
+  imports:
+    - path: github.com/afluem/hugo-template
+
+params:
+  description: One sentence that says what tool does and its scope.
+```
+
+Then fetch the template, which pins its version in `go.mod`:
 
 ```bash
-go mod edit -module github.com/example/tool/docs
 go run github.com/gohugoio/hugo@v0.170.1 mod get github.com/afluem/hugo-template@latest
 ```
 
-In `hugo.yaml`, change `baseURL`, `title`, `params.description` and the two
-GitHub addresses.
+### Write the first page
+
+```markdown {filename="content/docs/_index.md"}
+---
+title: Introduction
+---
+
+What tool is, in one paragraph.
+```
+
+[Structure a site](../guides/structure/) says what belongs in each section.
 
 ### Run it
 
@@ -57,14 +81,12 @@ docs-build:
     cd docs && go run {{ hugo }} --gc --minify --panicOnWarning
 ```
 
-### Write the first page
-
-Replace the text of `content/docs/quickstart.md` with the shortest path from
-nothing to a first result with your tool. [Structure a site](../guides/structure/)
-says what belongs in each section.
-
 ### Publish
 
 [Deploy to GitHub Pages](../guides/deploy/) has the workflow.
 
 {{% /steps %}}
+
+The [starter](https://github.com/afluem/hugo-template/tree/main/starter) is a
+complete site to copy from: the menus, `params.llms`, a home page, the four
+sections and a `.gitignore`.
