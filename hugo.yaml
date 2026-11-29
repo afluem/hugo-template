@@ -6,8 +6,19 @@ module:
 
 disableKinds: [taxonomy, term]
 
+mediaTypes:
+  application/manifest+json:
+    suffixes: [webmanifest]
+
+outputFormats:
+  manifest:
+    mediaType: application/manifest+json
+    baseName: site
+    isPlainText: true
+    notAlternative: true
+
 outputs:
-  home: [html, llms]
+  home: [html, llms, manifest]
   page: [html, markdown]
   section: [html, rss, markdown]
 

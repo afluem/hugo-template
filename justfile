@@ -13,15 +13,9 @@ default:
 install:
     pnpm install --frozen-lockfile
 
-[doc("Regenerate assets/css/custom.css, the font files and data/afluem/fonts.json from @afluem/tokens and @afluem/ui")]
+[doc("Regenerate the stylesheet, the fonts, the mark and the favicons from @afluem/tokens, @afluem/ui and @afluem/brand")]
 build:
     node scripts/build.mjs
-
-[doc("Copy the mark and the favicons from a checkout of the design system, for example ../design-system")]
-brand design_system:
-    cp "{{ design_system }}/packages/brand/assets/mark.svg" static/images/logo.svg
-    cp "{{ design_system }}/packages/brand/assets/mark.svg" static/favicon.svg
-    cp "{{ design_system }}"/packages/brand/assets/favicons/* static/
 
 [doc("Format and fix lint in place")]
 fmt:

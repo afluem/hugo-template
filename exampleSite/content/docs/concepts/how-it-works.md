@@ -44,8 +44,12 @@ hand:
    of a documentation page.
 
 The result is one file, `assets/css/custom.css`, committed in the template.
-The font files come from the same packages. A site downloads them with the
-module, so it needs no Node.js.
+The font files come from the same packages, and the mark and the favicons
+from `@afluem/brand`. A site downloads all of them with the module, so it
+needs no Node.js.
+
+The web manifest, `site.webmanifest`, is rendered for each site: its name is
+the site's `title` and its color is the `surface` token.
 
 ## Themes
 

@@ -7,8 +7,9 @@
     "node": ">=26"
   },
   "devDependencies": {
-    "@afluem/tokens": "0.1.0",
-    "@afluem/ui": "0.1.0",
+    "@afluem/brand": "0.2.0",
+    "@afluem/tokens": "0.2.0",
+    "@afluem/ui": "0.2.0",
     "@axe-core/playwright": "4.14.0",
     "@biomejs/biome": "2.6.7",
     "@playwright/test": "1.65.1"

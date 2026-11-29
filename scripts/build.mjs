@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -15,6 +15,7 @@ const fail = (message) => {
 const packageDir = (name, from = require) => dirname(from.resolve(`${name}/package.json`));
 const tokensDir = packageDir("@afluem/tokens");
 const uiDir = packageDir("@afluem/ui");
+const brandDir = packageDir("@afluem/brand");
 const uiRequire = createRequire(join(uiDir, "package.json"));
 const version = async (dir) =>
   JSON.parse(await readFile(join(dir, "package.json"), "utf8")).version;
@@ -202,14 +203,48 @@ for (const [, specifier] of fontsCss.matchAll(/@import\s+"([^"]+)";/g)) {
 }
 if (faces.length === 0) fail("@afluem/ui/fonts.css imports no font face this script can read");
 
+const FAVICONS = [
+  "favicon.ico",
+  "favicon-16x16.png",
+  "favicon-32x32.png",
+  "apple-touch-icon.png",
+  "android-chrome-192x192.png",
+  "android-chrome-512x512.png",
+];
+const brandVersion = await version(brandDir);
+const brandFile = (path) =>
+  readFile(join(brandDir, "assets", path)).catch(() =>
+    fail(`@afluem/brand ${brandVersion} has no assets/${path}`),
+  );
+const mark = await brandFile("mark.svg");
+
+const brand = {
+  surface: color("light", "surface"),
+  versions: {
+    "@afluem/brand": brandVersion,
+    "@afluem/tokens": await version(tokensDir),
+    "@afluem/ui": await version(uiDir),
+  },
+};
+
 const outputs = new Map([
   ["assets/css/custom.css", Buffer.from(customCss)],
   ["data/afluem/fonts.json", Buffer.from(`${JSON.stringify(faces, null, 2)}\n`)],
+  ["data/afluem/brand.json", Buffer.from(`${JSON.stringify(brand, null, 2)}\n`)],
+  ["static/images/logo.svg", mark],
+  ["static/favicon.svg", mark],
 ]);
 for (const [file, source] of fontFiles) outputs.set(`assets/fonts/${file}`, await readFile(source));
+for (const file of FAVICONS) outputs.set(`static/${file}`, await brandFile(`favicons/${file}`));
 
-const existingFonts = await readdir(join(root, "assets/fonts")).catch(() => []);
-const stale = existingFonts.filter((file) => !outputs.has(`assets/fonts/${file}`));
+const walk = async (dir) =>
+  (await readdir(join(root, dir), { withFileTypes: true }).catch(() => [])).flatMap((entry) =>
+    entry.isDirectory() ? [] : [`${dir}/${entry.name}`],
+  );
+const generatedDirs = ["assets/fonts", "static", "static/images"];
+const stale = (await Promise.all(generatedDirs.map(walk)))
+  .flat()
+  .filter((file) => !outputs.has(file));
 
 if (check) {
   const different = [];
@@ -217,18 +252,18 @@ if (check) {
     const current = await readFile(join(root, file)).catch(() => null);
     if (!current?.equals(content)) different.push(file);
   }
-  different.push(...stale.map((file) => `assets/fonts/${file} (no longer used)`));
+  different.push(...stale.map((file) => `${file} (no longer generated)`));
   if (different.length > 0) {
     fail(`generated files are out of date, run just build:\n  ${different.join("\n  ")}`);
   }
   console.log(`build: ${outputs.size} generated files are up to date`);
 } else {
-  for (const file of stale) await rm(join(root, "assets/fonts", file));
+  for (const file of stale) await rm(join(root, file));
   for (const [file, content] of outputs) {
     await mkdir(dirname(join(root, file)), { recursive: true });
     await writeFile(join(root, file), content);
   }
   console.log(
-    `build: wrote ${[...outputs.keys()].map((file) => relative(root, join(root, file))).length} files (${faces.length} font faces)`,
+    `build: wrote ${outputs.size} files (${faces.length} font faces, ${FAVICONS.length + 2} brand files)`,
   );
 }

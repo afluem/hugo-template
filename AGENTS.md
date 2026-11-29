@@ -7,11 +7,11 @@ documentation sites of Afluem's small tools. It is a Hugo module,
 | Path                     | What                                                                        |
 | ------------------------ | --------------------------------------------------------------------------- |
 | `hugo.yaml`              | The module: it imports Hextra and sets the defaults every site inherits     |
-| `layouts`                | Shortcodes, the head partial, `llms.txt` and the 404 page                   |
+| `layouts`                | Shortcodes, the head partial, `llms.txt`, the web manifest and the 404 page |
 | `src/css`                | Hand-written styles: `hextra.css` maps tokens onto Hextra, `docs.css` is the page |
-| `scripts/build.mjs`      | Writes `assets/css/custom.css`, `assets/fonts` and `data/afluem/fonts.json` |
+| `scripts/build.mjs`      | Writes the generated files: `assets/css/custom.css`, `assets/fonts`, `data/afluem` and `static` |
 | `assets/js/afluem.js`    | Copy buttons, and the accessibility fixes applied to Hextra at load         |
-| `static`                 | The mark and favicons, copied from the design system by `just brand`        |
+| `static`                 | The mark and favicons from `@afluem/brand`, written by `just build`         |
 | `exampleSite`            | The documentation of this template; also the fixture every test reads       |
 | `exampleSite/tests`      | Every page as a test: reference screenshots and axe, run by `just visual`   |
 | `starter`                | What a new site copies into its `docs` directory                            |
@@ -22,14 +22,17 @@ documentation sites of Afluem's small tools. It is a Hugo module,
 - Hextra is pinned in `go.mod` and stays an implementation detail: restyle
   it in `src/css` through its `hextra-*` classes and `--hx-*` variables. Do
   not copy a Hextra partial here to change it; `layouts/404.html`,
-  `layouts/llms.txt` and `layouts/_partials/custom/head-end.html` are the
-  only layouts this module replaces; its own partials live under
+  `layouts/llms.txt`, `layouts/manifest.webmanifest` (rendered over
+  Hextra's `static/site.webmanifest`) and
+  `layouts/_partials/custom/head-end.html` are the only layouts this module
+  replaces; its own partials live under
   `layouts/_partials/afluem`.
-- `assets/css/custom.css`, `assets/fonts` and `data/afluem/fonts.json` are
-  generated and committed, so a site needs no Node.js. Never edit them:
-  change `src/css` or the versions of `@afluem/tokens` and `@afluem/ui` in
-  `package.json`, run `just build`, and commit the result. `just check`
-  stops when they are out of date.
+- `assets/css/custom.css`, `assets/fonts`, `data/afluem` and every file in
+  `static` are generated and committed, so a site needs no Node.js. Never
+  edit them: change `src/css` or the versions of `@afluem/tokens`,
+  `@afluem/ui` and `@afluem/brand` in `package.json` (the three move
+  together), run `just build`, and commit the result. `just check` stops
+  when a generated file is out of date or no longer generated.
 - Styles use only `--af-*` variables; a color literal appears only in the
   generated ramp. Classes this module adds start with `afd-`; `af-*` classes
   come from `@afluem/ui` and are never redefined here.

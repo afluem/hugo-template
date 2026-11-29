@@ -175,12 +175,15 @@ importers:
 
   .:
     devDependencies:
+      '@afluem/brand':
+        specifier: 0.2.0
+        version: 0.2.0
       '@afluem/tokens':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       '@afluem/ui':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       '@axe-core/playwright':
         specifier: 4.14.0
         version: 4.14.0(playwright-core@1.65.1)
@@ -193,11 +196,14 @@ importers:
 
 packages:
 
-  '@afluem/tokens@0.1.0':
-    resolution: {integrity: sha512-z+k7COjUosd58kwAUvOrKSC7NssDczywLY4JMjkCQO0b7GhvWOVyexsJtVvAuh5lOSrdIb5bkDpUCLLLUKpRzw==}
+  '@afluem/brand@0.2.0':
+    resolution: {integrity: sha512-Ffqolh8Rg8UysOKBLyiFPAl6wt5YANc3qMzrSdkrgxnbeW1IeoT/7Mza90bP5THcKBYKUQ+1T0Q5pcdzP/Qn0Q==}
 
-  '@afluem/ui@0.1.0':
-    resolution: {integrity: sha512-yfTKU0TSpBrpiEaePuxI/JnzGdE+u+RGi4FzstOw5Ti2FKbXWfEIBiLVrGm61cQVPiycIg8sI2GPVAzjBBrfjQ==}
+  '@afluem/tokens@0.2.0':
+    resolution: {integrity: sha512-CpxPYo4zUMFinOFqtmJh8t39L6vAV4CmPgytJ+L7uMI09CyJv/AuZPeirI8+dI4tRZ/NLS31pxm6nrk+87FgCQ==}
+
+  '@afluem/ui@0.2.0':
+    resolution: {integrity: sha512-6+OVmsbGQJVc55cNsWlgUc6iVYpji5+eC9McKQF08PpF1PBpdHZMpovUO2in3cOeVipOMgdRFaVtzew5FHL9hw==}
 
   '@axe-core/playwright@4.14.0':
     resolution: {integrity: sha512-SGUhG5PIHd2eMdpgBF2PyQLOhX+qyDR2PT4cmoS4Qk2ak+jX/rrSvst9l0PGv5WTHolKpUMvVmoHpr4cZgf1RQ==}
@@ -304,11 +310,13 @@ packages:
 
 snapshots:
 
-  '@afluem/tokens@0.1.0': {}
+  '@afluem/brand@0.2.0': {}
 
-  '@afluem/ui@0.1.0':
+  '@afluem/tokens@0.2.0': {}
+
+  '@afluem/ui@0.2.0':
     dependencies:
-      '@afluem/tokens': 0.1.0
+      '@afluem/tokens': 0.2.0
       '@fontsource-variable/bricolage-grotesque': 5.3.0
       '@fontsource/ibm-plex-mono': 5.3.0
       '@fontsource/ibm-plex-sans': 5.3.0

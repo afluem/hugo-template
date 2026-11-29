@@ -65,7 +65,7 @@ params:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `outputs.home` | `[html, llms]` | Publishes `llms.txt` |
+| `outputs.home` | `[html, llms, manifest]` | Publishes `llms.txt` and `site.webmanifest` |
 | `outputs.page` | `[html, markdown]` | Publishes a Markdown version of each page |
 | `outputs.section` | `[html, rss, markdown]` | The same for a section |
 | `markup.highlight.noClasses` | `false` | Colors code with classes, so both themes work |

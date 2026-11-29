@@ -102,6 +102,30 @@ for (const page of pages) {
   }
 }
 
+const manifestFile = join(root, "site.webmanifest");
+if (!existsSync(manifestFile)) {
+  problems.push("site.webmanifest: missing");
+} else {
+  let manifest = {};
+  try {
+    manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+  } catch {
+    problems.push("site.webmanifest: not JSON");
+  }
+  const title = readFileSync(join(root, "index.html"), "utf8").match(
+    /<title>([^<]*)<\/title>/,
+  )?.[1];
+  if (!manifest.name || manifest.name !== title?.trim()) {
+    problems.push(`site.webmanifest: name is ${JSON.stringify(manifest.name)}, not the site title`);
+  }
+  for (const icon of manifest.icons ?? []) {
+    const path = local(new URL(icon.src, base).href);
+    if (!existsSync(target(path ?? "/missing"))) {
+      problems.push(`site.webmanifest: icon ${icon.src} is not in the site`);
+    }
+  }
+}
+
 const llms = join(root, "llms.txt");
 if (!existsSync(llms)) {
   problems.push("llms.txt: missing");
@@ -133,5 +157,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-site: ${pages.length} pages, ${files.filter((name) => name.endsWith(".md")).length} Markdown versions and llms.txt are consistent`,
+  `check-site: ${pages.length} pages, ${files.filter((name) => name.endsWith(".md")).length} Markdown versions, llms.txt and the web manifest are consistent`,
 );

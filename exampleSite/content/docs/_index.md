@@ -23,7 +23,7 @@ tools, defaults for every setting, and the outputs that AI agents read.
 | Install line, receipt, note, status and rubber stamp | `@afluem/ui`, through [components](reference/components/) |
 | Bricolage Grotesque, IBM Plex Sans and IBM Plex Mono | Font files inside the module, served by the site |
 | `llms.txt` and a Markdown version of each page | Output formats set by the module |
-| Favicons and the mark | The Afluem brand assets |
+| The mark, the favicons and the web manifest | `@afluem/brand` |
 
 ## What it leaves out
 
