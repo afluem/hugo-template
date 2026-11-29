@@ -1,0 +1,23 @@
+{{- if ne site.Params.afluem.checkLinks false -}}
+  {{- $pages := partialCached "afluem/pages.html" site -}}
+  {{- $page := . -}}
+  {{- $base := urls.Parse .Permalink -}}
+  {{- range findRESubmatch `<a\s[^>]*?href="([^"]+)"` .Content -}}
+    {{- $href := index . 1 | htmlUnescape -}}
+    {{- $url := urls.Parse $href -}}
+    {{- if and (not $url.IsAbs) (not (hasPrefix $href "//")) -}}
+      {{- $target := $base.ResolveReference $url -}}
+      {{- $found := or (index $pages $target.Path) (index $pages (printf "%s/" $target.Path)) -}}
+      {{- if not $found -}}
+        {{- $file := strings.TrimPrefix site.Home.RelPermalink $target.Path -}}
+        {{- if not (or (fileExists (path.Join "static" $file)) (resources.Get $file)) -}}
+          {{- errorf "%s: link to %q, which is not a page or a file of this site" $page.File.Path $href -}}
+        {{- end -}}
+      {{- else if and $url.Fragment (ne $found true) -}}
+        {{- if not ($found.Fragments.Identifiers.Contains $url.Fragment) -}}
+          {{- errorf "%s: link to %q, but that page has no heading with the id %q" $page.File.Path $href $url.Fragment -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

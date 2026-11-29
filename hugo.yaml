@@ -1,0 +1,65 @@
+module:
+  hugoVersion:
+    min: "0.158.0"
+  imports:
+    - path: github.com/imfing/hextra
+
+disableKinds: [taxonomy, term]
+
+outputs:
+  home: [html, llms]
+  page: [html, markdown]
+  section: [html, rss, markdown]
+
+markup:
+  highlight:
+    noClasses: false
+  goldmark:
+    renderer:
+      unsafe: true
+    extensions:
+      typographer:
+        disable: true
+
+params:
+  navbar:
+    displayTitle: true
+    displayLogo: true
+    logo:
+      path: images/logo.svg
+      dark: images/logo.svg
+      width: 28
+      height: 28
+    width: wide
+  theme:
+    default: system
+    displayToggle: true
+  page:
+    width: normal
+    contextMenu:
+      enable: true
+      links:
+        - name: Open in ChatGPT
+          icon: chatgpt
+          url: "https://chatgpt.com/?hints=search&q=Read+{markdown_url}+and+help+me+use+it."
+        - name: Open in Claude
+          icon: claude
+          url: "https://claude.ai/new?q=Read+{markdown_url}+and+help+me+use+it."
+  footer:
+    enable: true
+    displayCopyright: false
+    displayPoweredBy: false
+    width: normal
+  displayUpdatedDate: true
+  dateFormat: "2006-01-02"
+  externalLinkDecoration: true
+  search:
+    enable: true
+    type: flexsearch
+    flexsearch:
+      index: content
+      tokenize: forward
+  highlight:
+    copy:
+      enable: true
+      display: hover

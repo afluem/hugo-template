@@ -1,0 +1,12 @@
+{{- $css := "" -}}
+{{- $preload := slice -}}
+{{- range hugo.Data.afluem.fonts -}}
+  {{- $file := resources.Get (printf "fonts/%s" .file) | fingerprint -}}
+  {{- $css = printf "%s@font-face{font-family:%q;font-style:%s;font-weight:%s;font-display:swap;src:url(%s) format(%q);unicode-range:%s}\n" $css .family .style .weight $file.RelPermalink .format .range -}}
+  {{- if .preload }}{{ $preload = $preload | append $file }}{{ end -}}
+{{- end -}}
+{{- $fonts := resources.FromString "css/afluem-fonts.css" $css | fingerprint -}}
+{{- range $preload }}
+<link rel="preload" as="font" type="font/woff2" href="{{ .RelPermalink }}" crossorigin>
+{{- end }}
+<link rel="stylesheet" href="{{ $fonts.RelPermalink }}" integrity="{{ $fonts.Data.Integrity }}">

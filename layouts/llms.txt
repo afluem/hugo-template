@@ -1,0 +1,42 @@
+# {{ site.Title }}
+
+> {{ site.Params.description }}
+{{ with site.Params.llms.summary }}
+{{ . }}
+{{ end }}
+{{- with site.Params.llms.instructions }}
+Instructions for agents:
+{{ range . }}
+- {{ . }}
+{{- end }}
+- The links below go to the Markdown version of each page. From an HTML page, follow its `link rel="alternate" type="text/markdown"`.
+{{ else }}
+The links below go to the Markdown version of each page. From an HTML page, follow its `link rel="alternate" type="text/markdown"`.
+{{ end }}
+{{- range where site.Sections "Params.llms" "ne" false }}
+{{- template "llms-tree" dict "context" . "level" 2 }}
+{{ end }}
+{{- with site.Params.llms.links }}
+## Related
+{{ range . }}
+- [{{ .name }}]({{ .url }}){{ with .description }}: {{ . }}{{ end }}
+{{- end }}
+{{ end }}
+{{- define "llms-tree" -}}
+{{- $context := .context -}}
+{{- $level := .level | default 2 -}}
+{{- "\n" -}}
+{{ strings.Repeat $level "#" }} {{ $context.Title }}
+{{ if $context.RawContent }}
+- [{{ $context.Title }}]({{ template "llms-url" $context }}): {{ $context.Description | default "The opening page of the section." }}
+{{- end }}
+{{- range where $context.RegularPages "Params.llms" "ne" false }}
+- [{{ .Title }}]({{ template "llms-url" . }}): {{ .Description | default (.Summary | plainify | truncate 120) | strings.TrimSpace }}
+{{- end }}
+{{- range where $context.Sections "Params.llms" "ne" false }}
+{{ template "llms-tree" dict "context" . "level" (add $level 1) }}
+{{- end }}
+{{- end -}}
+{{- define "llms-url" -}}
+{{- with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ else }}{{ .Permalink }}{{ end -}}
+{{- end -}}

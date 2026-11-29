@@ -1,0 +1,10 @@
+{{ define "main" }}
+<main id="content" class="afd-not-found">
+  <span class="af-eyebrow">404</span>
+  <h1 class="af-title">{{ (T "notFoundTitle") | default "This page is not here." }}</h1>
+  <p class="af-lead">{{ (T "notFoundText") | default "The address may be mistyped, or the page was moved or removed." }}</p>
+  <div class="af-actions">
+    <a class="af-button af-button--primary" href="{{ site.Home.RelPermalink }}">{{ (T "notFoundHome") | default "Go to the home page" }}</a>
+  </div>
+</main>
+{{ end }}

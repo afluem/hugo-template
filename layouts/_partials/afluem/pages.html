@@ -1,0 +1,8 @@
+{{- $pages := dict -}}
+{{- range site.Pages -}}
+  {{- $pages = merge $pages (dict .RelPermalink .) -}}
+  {{- range .AlternativeOutputFormats -}}
+    {{- $pages = merge $pages (dict .RelPermalink true) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages -}}

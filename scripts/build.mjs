@@ -1,0 +1,234 @@
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(join(root, "package.json"));
+const check = process.argv.includes("--check");
+
+const fail = (message) => {
+  console.error(`build: ${message}`);
+  process.exit(1);
+};
+
+const packageDir = (name, from = require) => dirname(from.resolve(`${name}/package.json`));
+const tokensDir = packageDir("@afluem/tokens");
+const uiDir = packageDir("@afluem/ui");
+const uiRequire = createRequire(join(uiDir, "package.json"));
+const version = async (dir) =>
+  JSON.parse(await readFile(join(dir, "package.json"), "utf8")).version;
+
+const { tokens } = await import(join(tokensDir, "dist/index.js"));
+const publishedTokensCss = await readFile(join(tokensDir, "dist/tokens.css"), "utf8");
+const componentsCss = await readFile(join(uiDir, "src/components.css"), "utf8");
+const fontsCss = await readFile(join(uiDir, "src/fonts.css"), "utf8");
+
+const flatten = (node, path = []) =>
+  typeof node === "string"
+    ? [[`--af-${path.join("-")}`, node]]
+    : Object.entries(node).flatMap(([key, value]) => flatten(value, [...path, key]));
+const declarations = (pairs, indent = "  ") =>
+  pairs.map(([name, value]) => `${indent}${name}: ${value};`).join("\n");
+
+const base = flatten(tokens.base);
+const light = flatten(tokens.light);
+const dark = flatten(tokens.dark);
+
+for (const [name, value] of [...base, ...light]) {
+  if (!publishedTokensCss.includes(`${name}: ${value};`)) {
+    fail(`${name}: ${value} is not in @afluem/tokens/tokens.css; the token shape changed`);
+  }
+}
+if (light.length !== dark.length || light.some(([name], i) => name !== dark[i][0])) {
+  fail("the light and dark themes of @afluem/tokens hold different tokens");
+}
+
+const color = (theme, name) => {
+  const value = tokens[theme].color[name];
+  if (!/^#[0-9a-f]{6}$/i.test(value ?? "")) fail(`color.${name} in ${theme} is not #rrggbb`);
+  return value;
+};
+
+const RAMPS = {
+  light: {
+    50: ["light", "surface-raised"],
+    100: ["light", "surface-sunken"],
+    200: ["light", "line"],
+    300: ["light", "line-strong"],
+    400: ["light", "control-border"],
+    500: ["light", "ink-muted"],
+    600: ["light", "ink-muted"],
+    700: ["light", "ink"],
+    800: ["light", "ink"],
+    900: ["light", "ink"],
+    950: ["light", "ink"],
+  },
+  dark: {
+    50: ["dark", "ink"],
+    100: ["dark", "ink"],
+    200: ["dark", "ink"],
+    300: ["dark", "ink-muted"],
+    400: ["dark", "ink-muted"],
+    500: ["dark", "control-border"],
+    600: ["dark", "control-border"],
+    700: ["dark", "line-strong"],
+    800: ["dark", "line-strong"],
+    900: ["dark", "surface-hover"],
+    950: ["dark", "surface-raised"],
+  },
+};
+const ramp = (theme) =>
+  ["gray", "slate", "neutral"]
+    .flatMap((family) =>
+      Object.entries(RAMPS[theme]).map(
+        ([step, [from, name]]) => `  --hx-color-${family}-${step}: ${color(from, name)};`,
+      ),
+    )
+    .join("\n");
+
+const hsl = (value) => {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(value.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const saturation = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+  }
+  return {
+    h: `${Math.round((h * 60 + 360) % 360)}deg`,
+    s: `${Math.round(saturation * 100)}%`,
+    l: `${Math.round(l * 100)}%`,
+  };
+};
+const primary = (theme) => {
+  const p = hsl(color(theme, theme === "dark" ? "airmail-text" : "airmail"));
+  return `  --primary-hue: ${p.h};\n  --primary-saturation: ${p.s};\n  --primary-lightness: ${p.l};`;
+};
+
+const still = Object.keys(tokens.base.duration)
+  .map((name) => `    --af-duration-${name}: 0s;`)
+  .join("\n");
+
+const CONSOLE_MARK = "/* Console: the self-hosted platform";
+const FORCED_COLORS_MARK = "@media (forced-colors: active) {";
+const consoleStart = componentsCss.indexOf(CONSOLE_MARK);
+const forcedStart = componentsCss.indexOf(FORCED_COLORS_MARK);
+if (consoleStart === -1 || forcedStart === -1 || forcedStart < consoleStart) {
+  fail(
+    "@afluem/ui/components.css lost its Console or forced-colors section; update scripts/build.mjs",
+  );
+}
+const forcedEnd = componentsCss.indexOf("\n}\n", forcedStart);
+const publicComponents = `${componentsCss.slice(0, consoleStart).trimEnd()}\n\n${componentsCss
+  .slice(forcedStart, forcedEnd + 3)
+  .trimEnd()}\n`;
+
+const theme = await readFile(join(root, "src/css/hextra.css"), "utf8");
+const docs = await readFile(join(root, "src/css/docs.css"), "utf8");
+
+const customCss = `/* Generated by scripts/build.mjs from @afluem/tokens ${await version(tokensDir)} and @afluem/ui ${await version(uiDir)}. Edit src/css, then run just build. */
+
+:root {
+${declarations(base)}
+${declarations(light)}
+  --hx-font-sans: var(--af-font-family-sans);
+  --hx-font-mono: var(--af-font-family-mono);
+  --hx-color-dark: ${color("dark", "surface")};
+  --hx-color-white: ${color("light", "surface")};
+${ramp("light")}
+${primary("light")}
+}
+
+.dark {
+${declarations(dark)}
+${ramp("dark")}
+${primary("dark")}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+${still}
+  }
+}
+
+${theme.trimEnd()}
+
+${docs.trimEnd()}
+
+${publicComponents}`;
+
+const SUBSETS = ["latin", "latin-ext"];
+const PRELOAD = ["ibm-plex-sans-latin-400-", "bricolage-grotesque-latin-opsz-"];
+const KNOWN_SUBSETS = [
+  "cyrillic-ext",
+  "cyrillic",
+  "greek-ext",
+  "greek",
+  "latin-ext",
+  "latin",
+  "vietnamese",
+];
+const faces = [];
+const fontFiles = new Map();
+for (const [, specifier] of fontsCss.matchAll(/@import\s+"([^"]+)";/g)) {
+  const [scope, name, ...rest] = specifier.split("/");
+  const dir = packageDir(`${scope}/${name}`, uiRequire);
+  const css = await readFile(join(dir, ...rest), "utf8");
+  for (const [, block] of css.matchAll(/@font-face \{([^}]+)\}/g)) {
+    const get = (property) => block.match(new RegExp(`${property}:\\s*([^;]+);`))?.[1].trim();
+    const source = get("src")?.match(/url\(\.\/files\/([^)]+\.woff2)\)\s*format\('([^']+)'\)/);
+    if (!source) fail(`${specifier}: a face has no woff2 source`);
+    const subset = KNOWN_SUBSETS.find((known) => source[1].includes(`-${known}-`));
+    if (!subset) fail(`${specifier}: cannot tell the subset of ${source[1]}`);
+    if (!SUBSETS.includes(subset)) continue;
+    faces.push({
+      family: get("font-family").replaceAll("'", ""),
+      style: get("font-style"),
+      weight: get("font-weight"),
+      range: get("unicode-range"),
+      file: source[1],
+      format: source[2],
+      subset,
+      preload: subset === "latin" && PRELOAD.some((face) => source[1].startsWith(face)),
+    });
+    fontFiles.set(source[1], join(dir, "files", source[1]));
+  }
+}
+if (faces.length === 0) fail("@afluem/ui/fonts.css imports no font face this script can read");
+
+const outputs = new Map([
+  ["assets/css/custom.css", Buffer.from(customCss)],
+  ["data/afluem/fonts.json", Buffer.from(`${JSON.stringify(faces, null, 2)}\n`)],
+]);
+for (const [file, source] of fontFiles) outputs.set(`assets/fonts/${file}`, await readFile(source));
+
+const existingFonts = await readdir(join(root, "assets/fonts")).catch(() => []);
+const stale = existingFonts.filter((file) => !outputs.has(`assets/fonts/${file}`));
+
+if (check) {
+  const different = [];
+  for (const [file, content] of outputs) {
+    const current = await readFile(join(root, file)).catch(() => null);
+    if (!current?.equals(content)) different.push(file);
+  }
+  different.push(...stale.map((file) => `assets/fonts/${file} (no longer used)`));
+  if (different.length > 0) {
+    fail(`generated files are out of date, run just build:\n  ${different.join("\n  ")}`);
+  }
+  console.log(`build: ${outputs.size} generated files are up to date`);
+} else {
+  for (const file of stale) await rm(join(root, "assets/fonts", file));
+  for (const [file, content] of outputs) {
+    await mkdir(dirname(join(root, file)), { recursive: true });
+    await writeFile(join(root, file), content);
+  }
+  console.log(
+    `build: wrote ${[...outputs.keys()].map((file) => relative(root, join(root, file))).length} files (${faces.length} font faces)`,
+  );
+}

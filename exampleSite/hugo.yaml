@@ -1,0 +1,71 @@
+_merge: deep
+baseURL: https://afluem.github.io/hugo-template/
+title: hugo-template
+locale: en-US
+enableRobotsTXT: true
+enableGitInfo: true
+refLinksErrorLevel: ERROR
+
+module:
+  imports:
+    - path: github.com/afluem/hugo-template
+
+menu:
+  main:
+    - identifier: docs
+      name: Docs
+      pageRef: /docs
+      weight: 1
+    - identifier: guides
+      name: Guides
+      pageRef: /docs/guides
+      weight: 2
+    - identifier: reference
+      name: Reference
+      pageRef: /docs/reference
+      weight: 3
+    - name: Search
+      weight: 4
+      params:
+        type: search
+    - name: GitHub
+      weight: 5
+      url: https://github.com/afluem/hugo-template
+      params:
+        icon: github
+  sidebar:
+    - identifier: links
+      name: Links
+      params:
+        type: separator
+      weight: 1
+    - identifier: design-system
+      name: Afluem design system
+      url: https://afluem.github.io/design-system/
+      weight: 2
+    - identifier: releases
+      name: Releases
+      url: https://github.com/afluem/hugo-template/releases
+      weight: 3
+
+params:
+  description: The Hugo template for the documentation of Afluem's small tools. One import, the Afluem design system, a Markdown version of every page.
+  editURL:
+    enable: true
+    base: https://github.com/afluem/hugo-template/edit/main/exampleSite/content
+  llms:
+    summary: >-
+      hugo-template is a Hugo module. A documentation site imports it and keeps
+      only a hugo.yaml, a go.mod and its Markdown content.
+    instructions:
+      - "A site's hugo.yaml starts with `_merge: deep` and imports `github.com/afluem/hugo-template`, nothing else."
+      - "Run Hugo as `go run github.com/gohugoio/hugo@v0.170.1`; no Node.js is needed."
+      - "Build with `--gc --minify --panicOnWarning`: a broken link or a warning is an error."
+      - "Components are shortcodes: install, receipt, note, status, rubber and stamp."
+    links:
+      - name: Hextra documentation
+        url: https://imfing.github.io/hextra/docs/
+        description: the theme under the template
+      - name: Afluem design system
+        url: https://afluem.github.io/design-system/
+        description: tokens and components
