@@ -51,4 +51,6 @@ Each object means one thing, so a page uses it for that and nothing else.
 Text and its ground meet WCAG 2.2 AA contrast in both themes; the token build
 stops when a pair falls under its floor. Every interactive element shows a 2px
 focus ring on keyboard focus, and motion stops under
-`prefers-reduced-motion`.
+`prefers-reduced-motion`. Links and buttons are at least 24 by 24 px
+(WCAG 2.2 success criterion 2.5.8); on a phone the breadcrumb wraps instead
+of cutting its links short.

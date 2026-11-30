@@ -167,3 +167,23 @@
       visibility 0s linear 0.4s;
   }
 }
+
+@media (max-width: 767px) {
+  div:has(> .hx\:min-w-\[24px\]) {
+    flex-wrap: wrap;
+  }
+
+  .hx\:min-w-\[24px\] {
+    overflow: visible;
+  }
+
+  .hx\:min-w-\[24px\] > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+
+  div:has(> .hx\:min-w-\[24px\]) > :last-child {
+    white-space: normal;
+  }
+}
