@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/afluem/hugo-template/compare/v0.1.0...v0.1.1) (2026-11-30)
+
+
+### Fixed
+
+* **theme:** keep breadcrumb links whole and 24px tall on phones ([c28e6e1](https://github.com/afluem/hugo-template/commit/c28e6e16f60956d7e0d287d36fad51ddc1f77895))
+
 ## 0.1.0 (2026-11-29)
 
 
