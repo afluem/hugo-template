@@ -11,7 +11,7 @@
     "@afluem/tokens": "0.2.0",
     "@afluem/ui": "0.2.0",
     "@axe-core/playwright": "4.14.0",
-    "@biomejs/biome": "2.6.7",
+    "@biomejs/biome": "2.6.8",
     "@playwright/test": "1.65.1"
   }
 }
